@@ -62,11 +62,22 @@ export default {
         }],
         // require只能检测 null undefined ''
         isAgree: [{
+          // validator自定义函数，参考element-ui官方文档的解释
           validator: (rule, value, callback) => {
             // rule校验规则
             // value校验的值
             // callback 函数 类似于 promise的resolve和reject
             value ? callback() : callback(new Error('使用时必须勾选用户使用协议'))
+            /* if (value) {
+               // 如果 value 为 true (用户勾选了)
+               callback(); // 调用 callback，不传递任何参数，表示校验通过
+               } else {
+               // 如果 value 为 false (用户未勾选)
+               // 调用 callback，并传递一个 Error 对象，Error 的消息就是要显示的错误提示
+               callback(new Error('使用时必须勾选用户使用协议'))
+               }
+               对于上述三元表达式的解读
+               */
           }
         }]
       }
@@ -75,6 +86,7 @@ export default {
   methods: {
     // 实现表单整体校验
     login() {
+      // 使用自定义函数validator中的validate方法来校验
       this.$refs.form.validate((isOK) => {
         if (isOK) {
           alert('校验通过')
