@@ -1,9 +1,9 @@
 import axios from 'axios'
 import store from '@/store' // store文件夹下的index中存有便捷访问数据的方法
-import { Message } from 'element-ui' 
+import { Message } from 'element-ui'
 // 创建一个新的axios实例
 const service = axios.create({
-  baseURL: '/api', // 基础地址
+  baseURL: process.env.VUE_APP_BASE_API, // 基础地址
   timeout: 5000 // 超时时间
 })
 
