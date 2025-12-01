@@ -89,7 +89,7 @@ export default {
       // 使用自定义函数validator中的validate方法来校验
       this.$refs.form.validate((isOK) => {
         if (isOK) {
-          alert('校验通过')
+          this.$store.dispatch('user/login', this.loginForm)
         }
       })
     }
