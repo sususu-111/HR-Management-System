@@ -1,4 +1,5 @@
 import { getToken, setToken, removeToken } from '@/utils/auth'
+import { login } from '@/api/user'
 const state = {
   token: getToken() // 从缓存中读取初始值,从utils文件夹下的已封装好的方法中按需导入
 }
@@ -19,10 +20,11 @@ const mutations = {
 
 const actions = {
   // action中传2个参数，第一个是context上下文，第二个是传入参数value/data
-  login(context, data) {
-    // todo: 调用登录接口（代办）
+  async login(context, data) {
+    // todo: 调用登录接口
+    const token = await login(data)
     // 会返回一个token 123456
-    context.commit('setToken', '1232456')
+    context.commit('setToken', token)
   }
 }
 

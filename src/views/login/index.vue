@@ -23,7 +23,6 @@
           <el-form-item>
             <el-button style="width:350px" type="primary" @click="login">登录</el-button>
           </el-form-item>
-          <el-button @click="testAxios">测试一下</el-button>
         </el-form>
       </el-card>
     </div>
@@ -31,8 +30,6 @@
 </template>
 
 <script>
-import request from '@/utils/request'
-
 export default {
   name: 'Login',
   data() {
@@ -93,17 +90,6 @@ export default {
       this.$refs.form.validate((isOK) => {
         if (isOK) {
           this.$store.dispatch('user/login', this.loginForm)
-        }
-      })
-    },
-    testAxios() {
-      request({
-        url: '/sys/login',
-        method: 'post',
-        data: {
-          mobile: '13800000002',
-          // 密码为 itHeiMa@ + 当天的时间例（20251201）
-          password: 'itHeiMa@20251201'
         }
       })
     }
