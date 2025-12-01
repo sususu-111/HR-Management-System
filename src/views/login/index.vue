@@ -35,9 +35,9 @@ export default {
   data() {
     return {
       loginForm: {
-        mobile: '',
-        password: '',
-        isAgree: false
+        mobile: process.env.NODE_ENV === 'development' ? '13800000002' : '',
+        password: process.env.NODE_ENV === 'development' ? 'itHeiMa@20251201' : '', // 密码为itHeiMa@+当天日期
+        isAgree: process.env.NODE_ENV === 'development'
       },
       // 设置规则,规则的配置项同理参考element-ui的配置属性
       loginRules: {
@@ -87,9 +87,12 @@ export default {
     // 实现表单整体校验
     login() {
       // 使用自定义函数validator中的validate方法来校验
-      this.$refs.form.validate((isOK) => {
+      this.$refs.form.validate(async(isOK) => {
         if (isOK) {
-          this.$store.dispatch('user/login', this.loginForm)
+          await this.$store.dispatch('user/login', this.loginForm)
+          // Vuex中的actions 返回的promise是异步操作，需要用到async和await来决定是否跳转或进行下一步操作
+          // 跳转主页,利用编程式导航
+          this.$router.push('/')
         }
       })
     }
