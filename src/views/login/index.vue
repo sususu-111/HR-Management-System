@@ -102,6 +102,7 @@ export default {
         method: 'post',
         data: {
           mobile: '13800000002',
+          // 密码为 itHeiMa@ + 当天的时间例（20251201）
           password: 'itHeiMa@20251201'
         }
       })
