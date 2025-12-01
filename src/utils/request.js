@@ -37,7 +37,7 @@ service.interceptors.response.use((response) => {
 }, async(error) => {
   // token超时（失效）
   if (error.response.status === 401) {
-    Message({ type: 'warning', message: '用户登录信息失效' })
+    Message({ type: 'warning', message: '用户登录信息失效，请重新登录' })
     await store.dispatch('user/logout') // 调用action退出登录
     // 退出登陆后主动跳转至登录页
     router.push('/login')
