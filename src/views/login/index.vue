@@ -42,7 +42,7 @@ export default {
       // 设置规则,规则的配置项同理参考element-ui的配置属性
       loginRules: {
         mobile: [{
-          require: true,
+          required: true,
           message: '请输入手机号',
           trigger: 'blur'
         }, {
@@ -51,7 +51,7 @@ export default {
           trigger: 'blur'
         }],
         password: [{
-          require: true,
+          required: true,
           message: '请输入密码',
           trigger: 'blur'
         }, {
