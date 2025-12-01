@@ -7,7 +7,7 @@ import store from '@/store'
 
 // 路由前置守卫
 const whiteList = ['/login', '/404'] // 生成白名单,判断路由守卫是否放行
-router.beforeEach((to, from, next) => {
+router.beforeEach(async(to, from, next) => {
   nprogress.start()
   if (store.getters.token) {
     // 存在token
@@ -18,7 +18,7 @@ router.beforeEach((to, from, next) => {
     } else {
       // 判断是否获取过资料
       if (!store.getters.userId) {
-        store.dispatch('user/getUserInfo')
+        await store.dispatch('user/getUserInfo')
       }
       // 有token但不在login页,放行
       next()
