@@ -36,7 +36,15 @@ module.exports = {
       warnings: false,
       errors: true
     },
-    before: require('./mock/mock-server.js')
+    // 利用vue-cli代理解决跨域
+    proxy: {
+      // path: 目标服务器
+      // 将里带有'/api'的请求转向下面target里的服务器
+      '/api': {
+        target: 'https://heimahr.itheima.net/'
+      }
+    }
+    // before: require('./mock/mock-server.js') 基础模板做的模拟数据 拦截请求
   },
   configureWebpack: {
     // provide the app's title in webpack's name field, so that
