@@ -6,10 +6,11 @@
 
     <div class="right-menu">
       <el-dropdown class="avatar-container" trigger="click">
-        <!-- 用户头像 -->
         <div class="avatar-wrapper">
+          <!-- 用户头像 -->
+          <img v-if="avatar" :src="avatar" class="user-avatar">
+          <span v-else class="username">{{ name?.charAt(0) }}</span>
           <!-- 用户名称 -->
-          <img :src="avatar" class="user-avatar">
           <span class="name">{{ name }}</span>
           <!-- 图标 -->
           <i class="el-icon-setting" />
@@ -130,6 +131,17 @@ export default {
           // 用户名称距离右侧距离
           margin-right: 10px;
           font-size: 16px;
+        }
+
+        .username {
+          width: 30px;
+          height: 30px;
+          line-height: 30px;
+          text-align: center;
+          background-color: #04c9be;
+          color: #fff;
+          border-radius: 50%;
+          margin-right: 4px;
         }
 
         .el-icon-setting {
