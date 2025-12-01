@@ -16,6 +16,10 @@ router.beforeEach((to, from, next) => {
       // next(地址),next有地址时不会执行路由守卫,需手动解决进度条问题
       nprogress.done()
     } else {
+      // 判断是否获取过资料
+      if (!store.getters.userId) {
+        store.dispatch('user/getUserInfo')
+      }
       // 有token但不在login页,放行
       next()
     }
