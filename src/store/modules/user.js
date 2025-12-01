@@ -11,7 +11,7 @@ const mutations = {
     // 同步到缓存，从utils文件夹下的已封装好的方法中按需导入
     setToken(token)
   },
-  removeToken() {
+  removeToken(state) {
     // 删除Vuex的token，并删除缓存中的token
     state.token = null
     removeToken()
@@ -34,6 +34,12 @@ const actions = {
   async getUserInfo(context) {
     const result = await getUserInfo()
     context.commit('setUserInfo', result)
+  },
+  // 退出登录
+  logout(context) {
+    context.commit('removeToken') // 删除token
+    context.commit('setUserInfo', {}) // 设置用户信息为空对象
+    
   }
 }
 

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import store from '@/store' // store文件夹下的index中存有便捷访问数据的方法
 import { Message } from 'element-ui'
+import router from '@/router'
 
 // 创建一个新的axios实例
 const service = axios.create({
@@ -33,7 +34,15 @@ service.interceptors.response.use((response) => {
     Message({ type: 'error', message }) // 利用element-ui组件返回提示错误信息
     return Promise.reject(new Error(message))
   }
-}, (error) => {
+}, async(error) => {
+  // token超时（失效）
+  if (error.response.status === 401) {
+    Message({ type: 'warning', message: '用户登录信息失效' })
+    await store.dispatch('user/logout') // 调用action退出登录
+    // 退出登陆后主动跳转至登录页
+    router.push('/login')
+    return Promise.reject(error) // 主动退出不再弹出下面的信息并提示错误信息
+  }
   // error.message
   Message({ type: 'error', message: error.message }) // 利用element-ui组件返回提示错误信息
   return Promise.reject(error)
