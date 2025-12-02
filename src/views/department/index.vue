@@ -3,7 +3,7 @@
     <div class="app-container">
       <!-- 展示树形结构,参考element-ui的tree树形控件 -->
       <!-- data：绑定数据  props：设置属性（此props非通讯用到的props） -->
-      <el-tree :data="depts" :props="defaultProps" default-expand-all>
+      <el-tree :expand-on-click-node="false" :data="depts" :props="defaultProps" default-expand-all>
         <!-- 节点结构 -->
         <!-- v-slot="{ node, data }" 只能作用在template里面  作用域插槽 -->
         <template v-slot="{ data }"> <!-- 将data数据解构，下列作用域的data指向的是depts -->
@@ -11,16 +11,16 @@
             <el-col>{{ data.name }}</el-col>
             <el-col :span="4">
               <span class="tree-manager">{{ data.managerName }}</span>
-              <el-dropdown>
+              <el-dropdown :show-timeout="25" :hide-timeout="50" @command="operateDept">
                 <!-- 显示区域内容 -->
                 <span class="el-dropdown-link">
                   操作<i class="el-icon-arrow-down el-icon--right"></i>
                 </span>
                 <!-- 下拉菜单选项 -->
                 <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item>添加子部门</el-dropdown-item>
-                  <el-dropdown-item>编辑部门</el-dropdown-item>
-                  <el-dropdown-item>删除</el-dropdown-item>
+                  <el-dropdown-item command="add">添加子部门</el-dropdown-item>
+                  <el-dropdown-item command="edit">编辑部门</el-dropdown-item>
+                  <el-dropdown-item command="del">删除</el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
             </el-col>
@@ -28,21 +28,34 @@
         </template>
       </el-tree>
     </div>
+    <!-- 放置弹层 -->
+    <!-- sync 可以接收子组件传过来的事件和值 -->
+    <!-- #regin
+          .sync 是 Vue 中简化 “多属性双向绑定” 的高效语法糖，
+          核心是：
+          父组件：:xxx.sync="父组件数据"；
+          子组件：emit('update:xxx', 新值)
+    #endregin -->
+    <add-dept :show-dialog.sync="showDialog" />
   </div>
 </template>
 
 <script>
 import { getDepartment } from '@/api/department'
 import { transListToTreeData } from '@/utils'
+import AddDept from './components/add-dept'
+
 export default {
   name: 'Department',
+  components: { AddDept },
   data() {
     return {
       depts: [], // 数据属性
       defaultProps: {
         label: 'name', // 要显示的字段的名字
         children: 'children' // 读取子节点的字段名
-      }
+      },
+      showDialog: false // 控制弹层的显示隐藏
     }
   },
   created() {
@@ -53,6 +66,13 @@ export default {
     async getDepartment() {
       const result = await getDepartment() // 获取数据
       this.depts = transListToTreeData(result, 0)
+    },
+    // 操作部门方法
+    operateDept(type) {
+      // 添加子部门
+      if (type === 'add') {
+        this.showDialog = true // 显示弹层
+      }
     }
   }
 }
