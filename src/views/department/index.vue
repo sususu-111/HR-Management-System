@@ -10,7 +10,7 @@
           <el-row style="width:100%;height:40px" type="flex" justify="space-between" align="middle">
             <el-col>{{ data.name }}</el-col>
             <el-col :span="4">
-              <span class="tree-manager">{{ data.managerMan }}</span>
+              <span class="tree-manager">{{ data.managerName }}</span>
               <el-dropdown>
                 <!-- 显示区域内容 -->
                 <span class="el-dropdown-link">
@@ -32,17 +32,26 @@
 </template>
 
 <script>
+import { getDepartment } from '@/api/department'
 export default {
   name: 'Department',
   data() {
     return {
-      depts: [
-        { name: '传智教育', managerMan: '管理员', children: [{ name: '总裁办', managerMan: '张三' }, { name: '行政部', managerMan: '李四' }, { name: '人事部', managerMan: '王五' }] }
-      ], // 数据属性
+      depts: [], // 数据属性
       defaultProps: {
         label: 'name', // 要显示的字段的名字
         children: 'children' // 读取子节点的字段名
       }
+    }
+  },
+  created() {
+    this.getDepartment() // 调用获取数据接口
+  },
+  methods: {
+    // 不直接调用接口是为了后期进行增删改查操作，这些操作过后还是要进行页面的渲染
+    async getDepartment() {
+      const result = await getDepartment() // 获取数据
+      this.depts = result
     }
   }
 }
@@ -57,6 +66,6 @@ export default {
 .tree-manager {
   width: 50px;
   display: inline-block;
-  margin: 10px;
+  margin-right: 35px;
 }
 </style>
