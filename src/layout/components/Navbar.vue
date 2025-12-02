@@ -9,6 +9,7 @@
         <div class="avatar-wrapper">
           <!-- 用户头像 -->
           <img v-if="avatar" :src="avatar" class="user-avatar">
+          <!-- 可选链操作符，解决用户名字第一个字符为空的情况，需要将vue及其编译版本升至2.7以上 -->
           <span v-else class="username">{{ name?.charAt(0) }}</span>
           <!-- 用户名称 -->
           <span class="name">{{ name }}</span>
@@ -24,7 +25,8 @@
           <a target="_blank" href="https://gitee.com/susuleilei/practice.git">
             <el-dropdown-item>项目地址</el-dropdown-item>
           </a>
-          <a target="_blank" href="https://panjiachen.github.io/vue-element-admin-site/#/">
+          <!-- prevent阻止默认使事件 -->
+          <a target="_blank" @click.prevent="updatePassword">
             <el-dropdown-item>修改密码</el-dropdown-item>
           </a>
           <!-- @click.native：注册组件的根元素的原生事件，element-ui中无click事件 -->
@@ -34,6 +36,27 @@
         </el-dropdown-menu>
       </el-dropdown>
     </div>
+    <!-- 放置dialog弹层 -->
+    <!-- sync 可以接收子组件传过来的事件和值    append-to-body="true" 将弹层置于遮罩层之上 -->
+    <el-dialog :visible.sync="showDialog" width="500px" title="修改密码" append-to-body="true" @close="btnCancel" >
+      <!-- 放置表单 -->
+      <!-- 绑定数据和规则 -->
+      <el-form ref="passForm" label-width="120px" :model="passForm" :rules="rules">
+        <el-form-item label="旧密码" prop="oldPassword"> <!-- prop配置项是为了在后续调用规则方法进行校验，参考element-ui文档 -->
+          <el-input v-model="passForm.oldPassword" show-password size="small" />
+        </el-form-item>
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input v-model="passForm.newPassword" show-password size="small" />
+        </el-form-item>
+        <el-form-item label="重复密码" prop="confirmPassword">
+          <el-input v-model="passForm.confirmPassword" show-password size="small" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="mini" @click="btnOK">确认修改</el-button>
+          <el-button size="mini" @click="btnCancel">取消</el-button>
+        </el-form-item>
+      </el-form>
+    </el-dialog>
   </div>
 </template>
 
@@ -41,11 +64,41 @@
 import { mapGetters } from 'vuex'
 import Breadcrumb from '@/components/Breadcrumb'
 import Hamburger from '@/components/Hamburger'
+import { updatePassword } from '@/api/user'
 
 export default {
   components: {
     Breadcrumb,
     Hamburger
+  },
+  data() {
+    return {
+      showDialog: false, // 用于控制弹层的显示隐藏
+      passForm: {
+        oldPassword: '',
+        newPassword: '',
+        confirmPassword: '' // 用于校验新密码输入是否一致
+      },
+      rules: {
+        oldPassword: [{ required: true, message: '旧密码不能为空', trigger: 'blur' }],
+        newPassword: [
+          { required: true, message: '新密码不能为空', trigger: 'blur' },
+          { trigger: 'blur', min: 6, max: 16, message: '新密码长度应为6-16位之间' }
+        ],
+        confirmPassword: [
+          { required: true, message: '重复密码不能为空', trigger: 'blur' },
+          { trigger: 'blur', validator: (rule, value, callback) => {
+            // value是confirmPassword的值
+            // 需要用箭头函数，this才指向实例才能取到newPassword进行校验
+            if (this.passForm.newPassword === value) {
+              callback()
+            } else {
+              callback(new Error('重复密码和新密码不一致'))
+            }
+          }}
+        ]
+      }
+    }
   },
   computed: {
     ...mapGetters([
@@ -56,6 +109,10 @@ export default {
     ])
   },
   methods: {
+    updatePassword() {
+      // 弹出层
+      this.showDialog = true // 显示弹层
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },
@@ -63,6 +120,30 @@ export default {
       // 调用退出登陆的action
       await this.$store.dispatch('user/logout')
       this.$router.push('/login')
+    },
+    // 弹层确认按钮
+    btnOK() {
+      this.$refs.passForm.validate(async isOK => {
+        if (isOK) {
+          // 验证通过,调用接口
+          await updatePassword(this.passForm) // 不需要担心传入参数过多,只读接口要求的那几个
+          this.$message.success('修改密码成功')
+          // 优化代码
+          this.btnCancel()
+
+          /* 成功后
+          this.$refs.passForm.resetFields() // 重置表单,参考element-ui from表单文档
+          // 关闭弹层
+          this.showDialog = false
+          */
+        }
+      })
+    },
+    // 弹层取消按钮
+    btnCancel() {
+      this.$refs.passForm.resetFields() // 重置表单,参考element-ui from表单文档
+      // 关闭弹层
+      this.showDialog = false
     }
   }
 }
