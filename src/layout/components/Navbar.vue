@@ -38,7 +38,7 @@
     </div>
     <!-- 放置dialog弹层 -->
     <!-- sync 可以接收子组件传过来的事件和值    append-to-body="true" 将弹层置于遮罩层之上 -->
-    <el-dialog :visible.sync="showDialog" width="500px" title="修改密码" append-to-body="true" @close="btnCancel" >
+    <el-dialog :visible.sync="showDialog" width="500px" title="修改密码" append-to-body="true" @close="btnCancel">
       <!-- 放置表单 -->
       <!-- 绑定数据和规则 -->
       <el-form ref="passForm" label-width="120px" :model="passForm" :rules="rules">
@@ -95,7 +95,8 @@ export default {
             } else {
               callback(new Error('重复密码和新密码不一致'))
             }
-          }}
+          }
+          }
         ]
       }
     }
