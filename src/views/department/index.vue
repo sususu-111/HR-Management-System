@@ -33,6 +33,7 @@
 
 <script>
 import { getDepartment } from '@/api/department'
+import { transListToTreeData } from '@/utils'
 export default {
   name: 'Department',
   data() {
@@ -51,7 +52,7 @@ export default {
     // 不直接调用接口是为了后期进行增删改查操作，这些操作过后还是要进行页面的渲染
     async getDepartment() {
       const result = await getDepartment() // 获取数据
-      this.depts = result
+      this.depts = transListToTreeData(result, 0)
     }
   }
 }

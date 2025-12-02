@@ -115,3 +115,51 @@ export function param2Obj(url) {
   })
   return obj
 }
+
+// 列表型数据转化成树形——递归实现
+export function transListToTreeData(list, rootValue) {
+  const arr = []
+  list.forEach(item => {
+    if (item.pid === rootValue) {
+      // 子节点的pid匹配到了父节点的id
+      arr.push(item)
+      // 当前节点的id 和 当前节点的 子节点 的pid是相等的
+      const children = transListToTreeData(list, item.id) // 找到当前节点的子节点（递归）
+      item.children = children // 将当前的子节点赋给当前节点，item中有children是因为在department下的index中的data数据定义了，用于渲染数据
+    }
+  })
+  /* #regin 示例后台调用数据
+  "data": [
+        {
+            "id": 1,
+            "pid": 0,
+            "name": "传智教育",
+            "code": "CZJY",
+            "managerId": 1,
+            "managerName": "管理员",
+            "introduce": "总部",
+            "createTime": "2022-10-26 09:13:37"
+        },
+        {
+            "id": 4,
+            "pid": 1,
+            "name": "人事部",
+            "code": "RSB",
+            "managerId": 8,
+            "managerName": "黑马周乐天",
+            "introduce": "人事部",
+            "createTime": "2022-10-26 09:13:42"
+        },
+        {
+            "id": 9,
+            "pid": 4,
+            "name": "财务核算部",
+            "code": "CWHSB",
+            "managerId": 9,
+            "managerName": "黑马吕勇锐",
+            "introduce": "财务核算部",
+            "createTime": "2022-10-26 09:13:43"
+        }
+    ],#endregin*/
+  return arr
+}
