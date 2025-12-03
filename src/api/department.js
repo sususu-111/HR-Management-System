@@ -70,3 +70,12 @@ export function updateDepartment(data) {
     data
   })
 }
+
+// 删除部门
+export function delDepartment(id) {
+  return request({
+    url: `/company/department/${id}`,
+    method: 'delete',
+    id
+  })
+}

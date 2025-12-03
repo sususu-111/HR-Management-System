@@ -44,7 +44,7 @@
 </template>
 
 <script>
-import { getDepartment } from '@/api/department'
+import { getDepartment, delDepartment } from '@/api/department'
 import { transListToTreeData } from '@/utils'
 import AddDept from './components/add-dept'
 
@@ -78,6 +78,7 @@ export default {
         this.showDialog = true // 显示弹层
         this.currentNodeId = id
       } else if (type === 'edit') {
+        // 编辑部门
         this.showDialog = true // 显示弹层
         this.currentNodeId = id // 记录id 用它获取数据
         // 1.要在子组件获取数据
@@ -85,6 +86,19 @@ export default {
         // 3.props更新为异步操作，而调用子组件方法为同步操作，需要用到nextTick来解决同异步操作问题
         this.$nextTick(() => {
           this.$refs.addDept.getDepartmentDetail() // this.$refs.addDept相当于获取了子组件这个实例对象
+        })
+      } else {
+        // 删除部门
+        this.$confirm('确认要删除该部门吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(async() => {
+          await delDepartment(id)
+          // 提示消息
+          this.$message.success('部门删除成功')
+          // 删除后重新拉取数据更新页面
+          this.getDepartment()
         })
       }
     }
