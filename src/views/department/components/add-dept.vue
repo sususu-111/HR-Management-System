@@ -65,7 +65,12 @@ export default {
           // 自定义校验 判断编码是否重复
             validator: async(rule, value, callback) => {
               // value 为输入的编码code
-              const result = await getDepartment()
+              let result = await getDepartment()
+              // 判断是否为编辑模式  当formData.id存在时就是编辑模式，添加模式下没有formData.id,这里的id是通过点击操作选项获取到的
+              if (this.formData.id) {
+                // 编辑模式下将本身数据排除在外，规避规则校验，否则有不合理的地方且不能修改部门信息
+                result = result.filter(item => item.id !== this.formData.id)
+              }
               // result数组中是否存在 value值
               if (result.some(item => item.code === value)) {
                 callback(new Error('部门中已存在相同编码，请重试'))
@@ -91,7 +96,12 @@ export default {
           // 自定义校验 判断部门名称是否重复
             validator: async(rule, value, callback) => {
               // value 为输入的编码name
-              const result = await getDepartment()
+              let result = await getDepartment()
+              // 判断是否为编辑模式  当formData.id存在时就是编辑模式，添加模式下没有formData.id,这里的id是通过点击操作选项获取到的
+              if (this.formData.id) {
+                // 编辑模式下将本身数据排除在外，规避规则校验，否则有不合理的地方且不能修改部门信息
+                result = result.filter(item => item.id !== this.formData.id)
+              }
               // result数组中是否存在 value值
               if (result.some(item => item.name === value)) {
                 callback(new Error('部门名称重复，请重试'))
