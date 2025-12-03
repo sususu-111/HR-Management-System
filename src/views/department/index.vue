@@ -15,7 +15,7 @@
               <el-dropdown :show-timeout="25" :hide-timeout="50" @command="operateDept($event, data.id)">
                 <!-- 显示区域内容 -->
                 <span class="el-dropdown-link">
-                  操作<i class="el-icon-arrow-down el-icon--right"></i>
+                  操作<i class="el-icon-arrow-down el-icon--right" />
                 </span>
                 <!-- 下拉菜单选项 -->
                 <el-dropdown-menu slot="dropdown">
@@ -38,7 +38,8 @@
           子组件：emit('update:xxx', 新值)
     #endregin -->
     <!-- @updateDeparment="getDepartment" 子组件通知父组件更新，父组件通过已经封装好的函数直接调用即可更新数据 -->
-    <add-dept :current-node-id="currentNodeId" :show-dialog.sync="showDialog" @updateDeparment="getDepartment" />
+    <!-- ref 可以获取dom实例对象 ref也可以获取自定义组件的实例对象 -->
+    <add-dept ref="addDept" :current-node-id="currentNodeId" :show-dialog.sync="showDialog" @updateDeparment="getDepartment" />
   </div>
 </template>
 
@@ -76,6 +77,15 @@ export default {
       if (type === 'add') {
         this.showDialog = true // 显示弹层
         this.currentNodeId = id
+      } else if (type === 'edit') {
+        this.showDialog = true // 显示弹层
+        this.currentNodeId = id // 记录id 用它获取数据
+        // 1.要在子组件获取数据
+        // 2.父组件调用子组件的方法来获取数据
+        // 3.props更新为异步操作，而调用子组件方法为同步操作，需要用到nextTick来解决同异步操作问题
+        this.$nextTick(() => {
+          this.$refs.addDept.getDepartmentDetail() // this.$refs.addDept相当于获取了子组件这个实例对象
+        })
       }
     }
   }

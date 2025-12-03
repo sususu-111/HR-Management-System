@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { getDepartment, getManagerList, addDepartment } from '@/api/department'
+import { getDepartment, getManagerList, addDepartment, getDepartmentDetail } from '@/api/department'
 
 export default {
   props: {
@@ -133,6 +133,10 @@ export default {
           this.close()
         }
       })
+    },
+    // 获取组织的详情
+    async getDepartmentDetail() {
+      this.formData = await getDepartmentDetail(this.currentNodeId)
     }
   }
 }
