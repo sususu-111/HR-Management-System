@@ -23,3 +23,23 @@ export function getDepartment() {
     "message": "string"
 }
 #endrigin */
+
+// 获取部门负责人数据
+export function getManagerList() {
+  return request({
+    url: '/sys/user/simple'
+  })
+}
+/* #regin 部门负责人数据展示
+{
+    "success": true,
+    "code": 0,
+    "data": [
+        {
+            "id": "string",
+            "username": "string"
+        }
+    ],
+    "message": "string"
+}
+  #endregin  */

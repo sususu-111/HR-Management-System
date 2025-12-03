@@ -36,7 +36,7 @@ export default {
     return {
       loginForm: {
         mobile: process.env.NODE_ENV === 'development' ? '13800000002' : '',
-        password: process.env.NODE_ENV === 'development' ? 'itHeiMa@20251202' : '', // 密码为itHeiMa@+当天日期
+        password: process.env.NODE_ENV === 'development' ? 'itHeiMa@20251203' : '', // 密码为itHeiMa@+当天日期
         isAgree: process.env.NODE_ENV === 'development'
       },
       // 设置规则,规则的配置项同理参考element-ui的配置属性
