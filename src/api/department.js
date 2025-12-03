@@ -1,5 +1,7 @@
 import request from '@/utils/request'
 
+// 接口文档：https://s.apifox.cn/e2644216-aad4-4529-a630-78f0631ab076/api-45197366
+
 // 获取组织架构数据
 export function getDepartment() {
   return request({
@@ -57,5 +59,14 @@ export function addDepartment(data) {
 export function getDepartmentDetail(id) {
   return request({
     url: `/company/department/${id}`
+  })
+}
+
+// 更新部门信息
+export function updateDepartment(data) {
+  return request({
+    url: `/company/department/${data.id}`,
+    method: 'put',
+    data
   })
 }

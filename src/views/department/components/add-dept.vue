@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="新增部门" :visible="showDialog" @close="close">
+  <el-dialog :title="showTitle" :visible="showDialog" @close="close">
     <!-- 放置弹层内容 -->
     <el-form ref="addDept" label-width="120px" :model="formData" :rules="rules">
       <el-form-item prop="name" label="部门名称">
@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { getDepartment, getManagerList, addDepartment, getDepartmentDetail } from '@/api/department'
+import { getDepartment, getManagerList, addDepartment, getDepartmentDetail, updateDepartment } from '@/api/department'
 
 export default {
   props: {
@@ -115,13 +115,26 @@ export default {
       }
     }
   },
+  computed: {
+    showTitle() {
+      return this.formData.id ? '编辑部门' : '新增部门'
+    }
+  },
   created() {
     // 获取部门负责人数据
     this.getManagerList()
   },
   methods: {
     close() {
-      // 重置表单
+      // 可以初始化表单数据，做了resetFields完不成的工作，解决了标题显示问题
+      this.formData = {
+        code: '', // 部门编码
+        introduce: '', // 部门介绍
+        managerId: '', // 部门负责人名字
+        name: '', // 部门名称
+        pid: '' // 部门父级部门id
+      }
+      // 重置表单 但resetFields只能重置在模板中绑定的数据
       this.$refs.addDept.resetFields()
       // 修改父组件的值 子组件传给父组件
       this.$emit('update:showDialog', false)
@@ -133,12 +146,21 @@ export default {
     btnOK() {
       this.$refs.addDept.validate(async isOK => {
         if (isOK) {
-          // 延展数据，formData中虽然有pid，但经过点击获取的id会替换掉原来的值
-          await addDepartment({ ...this.formData, pid: this.currentNodeId })
+          let msg = '添加'
+          // 通过formData.id的有无判断是编辑还是新增
+          if (this.formData.id) {
+            // 编辑部门场景
+            msg = '修改'
+            await updateDepartment(this.formData)
+          } else {
+            // 新增部门场景
+            // 延展数据，formData中虽然有pid，但经过点击获取的id会替换掉原来的值
+            await addDepartment({ ...this.formData, pid: this.currentNodeId })
+          }
           // 通知父组件更新
           this.$emit('updateDeparment')
           // 提示添加成功的提示消息
-          this.$message.success('部门添加成功')
+          this.$message.success(`部门${msg}成功`)
           // 方法封装复用 简化优化代码
           this.close()
         }
