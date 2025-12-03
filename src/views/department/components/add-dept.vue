@@ -1,7 +1,7 @@
 <template>
   <el-dialog title="新增部门" :visible="showDialog" @close="close">
     <!-- 放置弹层内容 -->
-    <el-form :ref="addDept" label-width="120px" :model="formData" :rules="rules">
+    <el-form ref="addDept" label-width="120px" :model="formData" :rules="rules">
       <el-form-item prop="name" label="部门名称">
         <el-input v-model="formData.name" placeholder="2-10个字符" style="width: 80%" size="mini" />
       </el-form-item>
@@ -10,7 +10,7 @@
       </el-form-item>
       <el-form-item prop="managerId" label="部门负责人">
         <el-select v-model="formData.managerId" placeholder="请选择负责人" style="width: 80%" size="mini">
-          <!-- 下拉选项 循环获取到的负责人数据（managerList）-->
+          <!-- 下拉选项 循环获取到负责人数据（managerList）-->
           <!-- lable 表示显示的字段 value表示存储的字段 -->
           <el-option v-for="item in managerList" :key="item.id" :label="item.username" :value="item.id" />
         </el-select>
@@ -22,8 +22,8 @@
         <!-- 按钮 -->
         <el-row type="flex" justify="center">
           <el-col :span="12">
-            <el-button type="primary" size="mini">确认</el-button>
-            <el-button size="mini">取消</el-button>
+            <el-button type="primary" size="mini" @click="btnOK">确认</el-button>
+            <el-button size="mini" @click="close">取消</el-button>
           </el-col>
         </el-row>
       </el-form-item>
@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { getDepartment, getManagerList } from '@/api/department'
+import { getDepartment, getManagerList, addDepartment } from '@/api/department'
 
 export default {
   props: {
@@ -111,11 +111,28 @@ export default {
   },
   methods: {
     close() {
+      // 重置表单
+      this.$refs.addDept.resetFields()
       // 修改父组件的值 子组件传给父组件
       this.$emit('update:showDialog', false)
     },
     async getManagerList() {
       this.managerList = await getManagerList()
+    },
+    // 点击确认 提交并更新数据
+    btnOK() {
+      this.$refs.addDept.validate(async isOK => {
+        if (isOK) {
+          // 延展数据，formData中虽然有pid，但经过点击获取的id会替换掉原来的值
+          await addDepartment({ ...this.formData, pid: this.currentNodeId })
+          // 通知父组件更新
+          this.$emit('updateDeparment')
+          // 提示添加成功的提示消息
+          this.$message.success('部门添加成功')
+          // 方法封装复用 简化优化代码
+          this.close()
+        }
+      })
     }
   }
 }

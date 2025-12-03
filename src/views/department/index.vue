@@ -31,13 +31,14 @@
     </div>
     <!-- 放置弹层 -->
     <!-- sync 可以接收子组件传过来的事件和值 -->
-    <!-- #regin
+    <!-- #regin 解释
           .sync 是 Vue 中简化 “多属性双向绑定” 的高效语法糖，
           核心是：
           父组件：:xxx.sync="父组件数据"；
           子组件：emit('update:xxx', 新值)
     #endregin -->
-    <add-dept :current-node-id="currentNodeId" :show-dialog.sync="showDialog" />
+    <!-- @updateDeparment="getDepartment" 子组件通知父组件更新，父组件通过已经封装好的函数直接调用即可更新数据 -->
+    <add-dept :current-node-id="currentNodeId" :show-dialog.sync="showDialog" @updateDeparment="getDepartment" />
   </div>
 </template>
 
@@ -51,7 +52,7 @@ export default {
   components: { AddDept },
   data() {
     return {
-      currentNodeId: null, // 存储@command="operateDept($even, data.id)获取到的id
+      currentNodeId: null, // 记录并存储@command="operateDept($even, data.id)获取到当前节点id
       depts: [], // 数据属性
       defaultProps: {
         label: 'name', // 要显示的字段的名字

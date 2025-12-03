@@ -43,3 +43,12 @@ export function getManagerList() {
     "message": "string"
 }
   #endregin  */
+
+// 新增组织
+export function addDepartment(data) {
+  return request({
+    url: '/company/department',
+    method: 'post',
+    data
+  })
+}
