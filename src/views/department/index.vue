@@ -11,7 +11,8 @@
             <el-col>{{ data.name }}</el-col>
             <el-col :span="4">
               <span class="tree-manager">{{ data.managerName }}</span>
-              <el-dropdown :show-timeout="25" :hide-timeout="50" @command="operateDept">
+              <!-- $event 实参 表示类型  这里的operateDept与operateDept($even)等价 -->
+              <el-dropdown :show-timeout="25" :hide-timeout="50" @command="operateDept($event, data.id)">
                 <!-- 显示区域内容 -->
                 <span class="el-dropdown-link">
                   操作<i class="el-icon-arrow-down el-icon--right"></i>
@@ -36,7 +37,7 @@
           父组件：:xxx.sync="父组件数据"；
           子组件：emit('update:xxx', 新值)
     #endregin -->
-    <add-dept :show-dialog.sync="showDialog" />
+    <add-dept :current-node-id="currentNodeId" :show-dialog.sync="showDialog" />
   </div>
 </template>
 
@@ -50,6 +51,7 @@ export default {
   components: { AddDept },
   data() {
     return {
+      currentNodeId: null, // 存储@command="operateDept($even, data.id)获取到的id
       depts: [], // 数据属性
       defaultProps: {
         label: 'name', // 要显示的字段的名字
@@ -68,10 +70,11 @@ export default {
       this.depts = transListToTreeData(result, 0)
     },
     // 操作部门方法
-    operateDept(type) {
+    operateDept(type, id) {
       // 添加子部门
       if (type === 'add') {
         this.showDialog = true // 显示弹层
+        this.currentNodeId = id
       }
     }
   }
