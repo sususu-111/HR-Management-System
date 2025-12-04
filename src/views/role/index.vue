@@ -41,20 +41,22 @@
     <!-- 放置弹层 -->
     <el-dialog title="新增角色" width="500px" :visible.sync="showDialog">
       <!-- 表单内容 -->
-      <el-form label-width="120px">
-        <el-form-item label="角色名称">
-          <el-input style="width: 300px;" size="mini" />
+      <el-form label-width="120px" :model="roleForm" :rules="rules">
+        <el-form-item prop="name" label="角色名称">
+          <el-input v-model="roleForm.name" style="width: 300px;" size="mini" />
         </el-form-item>
         <el-form-item label="启用">
-          <el-switch size="mini" />
+          <!-- 如果不需要校验，就不用绑prop属性 -->
+          <!-- 查看element-ui文档，:active-value的用法 :active-value开启为1 :inactive-value关闭为0 -->
+          <el-switch v-model="roleForm.state" :active-value="1" :inactive-value="0" size="mini" />
         </el-form-item>
-        <el-form-item label="角色描述">
-          <el-input type="textarea" :rows="3" style="width: 300px;" size="mini" />
+        <el-form-item prop="description" label="角色描述">
+          <el-input v-model="roleForm.description" type="textarea" :rows="3" style="width: 300px;" size="mini" />
         </el-form-item>
         <!-- 按钮 -->
         <el-row type="flex" justify="center">
-          <el-button type="primary" size="mini" @click="btnOK">确认</el-button>
-          <el-button size="mini" @click="close">取消</el-button>
+          <el-button type="primary" size="mini">确认</el-button>
+          <el-button size="mini">取消</el-button>
         </el-row>
       </el-form>
     </el-dialog>
@@ -74,7 +76,16 @@ export default {
         page: 1, // 第几页
         pagesize: 5, // 每页几条信息
         total: 0 // 总条数
-
+      },
+      roleForm: {
+        name: '',
+        description: '',
+        state: 0 // 默认为未启用状态0
+      },
+      // 定制规则校验添加角色表单
+      rules: {
+        name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }],
+        description: [{ required: true, message: '角色描述不能为空', trigger: 'blur' }]
       }
     }
   },
