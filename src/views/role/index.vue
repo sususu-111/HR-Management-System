@@ -5,10 +5,10 @@
       <div class="role-oprate">
         <el-button size="mini" type="primary">添加角色</el-button>
       </div>
-      <!-- 放置table组件 -->
+      <!-- table组件 -->
       <!-- 表格（table）用 :data，表单（form）用 :model -->
       <el-table :data="list">
-        <!-- 放置列 -->
+        <!-- 列 -->
         <el-table-column prop="name" label="角色" align="center" width="200" />
         <el-table-column prop="state" label="启用" align="center" width="200">
           <!-- 自定义列结构 -->
@@ -19,7 +19,7 @@
         </el-table-column>
         <el-table-column prop="description" label="描述" align="center" />
         <el-table-column label="操作" align="center">
-          <!-- 放置操作按钮 -->
+          <!-- 操作按钮 -->
           <template>
             <el-button type="text" size="mini">分配权限</el-button>
             <el-button type="text" size="mini">编辑</el-button>
@@ -27,9 +27,15 @@
           </template>
         </el-table-column>
       </el-table>
-      <!-- 放置分页组件 -->
+      <!-- 分页组件 -->
       <el-row type="flex" style="height: 60px" align="middle" justify="end">
-        <el-pagination layout="prev, pager, next" />
+        <el-pagination
+          :page-size="pageParams.pagesize"
+          :current-page="pageParams.page"
+          :total="pageParams.total"
+          layout="prev, pager, next"
+          @current-change="changePage"
+        />
       </el-row>
     </div>
   </div>
@@ -41,7 +47,14 @@ export default {
   name: 'Role',
   data() {
     return {
-      list: [] // 用于接收后端请求过来的数据
+      list: [], // 用于接收后端请求过来的数据
+      // 将分页信息放置到一个对象中,起名是为了迎合后端接口的传参属性名,优先看后端接口的属性名再看element-ui文档的属性名
+      pageParams: {
+        page: 1, // 第几页
+        pagesize: 5, // 每页几条信息
+        total: 0 // 总条数
+
+      }
     }
   },
   created() {
@@ -49,8 +62,14 @@ export default {
   },
   methods: {
     async getRoleList() {
-      const { rows } = await getRoleList()
+      const { rows, total } = await getRoleList(this.pageParams)
       this.list = rows // 赋值数据
+      this.pageParams.total = total
+    },
+    // 切换页码
+    changePage(newPage) {
+      this.pageParams.page = newPage // 赋值更改当前页码并重新请求数据
+      this.getRoleList()
     }
   }
 }
