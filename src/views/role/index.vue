@@ -19,6 +19,7 @@
         <el-table-column prop="state" label="启用" align="center" width="200">
           <!-- 自定义列结构 -->
           <!-- 作用域插槽 可以获取到 row, column, $index 和 store（table 内部的状态管理）的数据,参考element-ui的table文档 -->
+          <!-- row拿到的是当前行的数据 -->
           <template v-slot="{ row }">
             <!-- 条件判断 展示的是修改表单还是原数据 -->
             <!-- 这里需要设置开关值 :active-value开启为1 :inactive-value关闭为0 -->
@@ -38,8 +39,8 @@
           <template v-slot="{ row }">
             <!-- 编辑状态 -->
             <template v-if="row.isEdit">
-              <el-button type="primary" size="mini">确认</el-button>
-              <el-button size="mini">取消</el-button>
+              <el-button type="primary" size="mini" @click="btnEditOK(row)">确认</el-button>
+              <el-button size="mini" @click="row.isEdit=false">取消</el-button>
             </template>
             <!-- 非编辑状态 -->
             <template v-else>
@@ -87,7 +88,7 @@
 </template>
 
 <script>
-import { getRoleList, addRole } from '@/api/role'
+import { getRoleList, addRole, updateRole } from '@/api/role'
 export default {
   name: 'Role',
   data() {
@@ -153,6 +154,21 @@ export default {
       row.editRow.name = row.name
       row.editRow.state = row.state
       row.editRow.description = row.description
+    },
+    // 编辑是确定修改按钮
+    async btnEditOK(row) {
+      if (row.editRow.name && row.editRow.description) {
+        // 非空判断  进行下一步操作
+        await updateRole({ ...row.editRow, id: row.id })
+        this.$message.success('角色更新成功')
+        // 更新显示数据并退出编辑状态
+        // Object.assign()是为了规避eslint的校验误判 这里执行row.name = row.editRow.name操作时会发生eslint的校验误判
+        // Object.assign() 是 JavaScript 原生方法，核心作用是合并对象（浅拷贝），常用来处理响应式数据的更新、对象拷贝、默认配置合并
+        // 用法 Object.assign(target, ...sources)
+        Object.assign(row, { ...row.editRow, isEdit: false })
+      } else {
+        this.$message.warning('角色和描述不能为空')
+      }
     }
   }
 }
