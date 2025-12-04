@@ -3,7 +3,7 @@
     <div class="app-container">
       <!-- 角色管理内容 -->
       <div class="role-oprate">
-        <el-button size="mini" type="primary">添加角色</el-button>
+        <el-button size="mini" type="primary" @click="showDialog = true">添加角色</el-button>
       </div>
       <!-- table组件 -->
       <!-- 表格（table）用 :data，表单（form）用 :model -->
@@ -38,6 +38,26 @@
         />
       </el-row>
     </div>
+    <!-- 放置弹层 -->
+    <el-dialog title="新增角色" width="500px" :visible.sync="showDialog">
+      <!-- 表单内容 -->
+      <el-form label-width="120px">
+        <el-form-item label="角色名称">
+          <el-input style="width: 300px;" size="mini" />
+        </el-form-item>
+        <el-form-item label="启用">
+          <el-switch size="mini" />
+        </el-form-item>
+        <el-form-item label="角色描述">
+          <el-input type="textarea" :rows="3" style="width: 300px;" size="mini" />
+        </el-form-item>
+        <!-- 按钮 -->
+        <el-row type="flex" justify="center">
+          <el-button type="primary" size="mini" @click="btnOK">确认</el-button>
+          <el-button size="mini" @click="close">取消</el-button>
+        </el-row>
+      </el-form>
+    </el-dialog>
   </div>
 </template>
 
@@ -47,6 +67,7 @@ export default {
   name: 'Role',
   data() {
     return {
+      showDialog: false, // 控制弹层
       list: [], // 用于接收后端请求过来的数据
       // 将分页信息放置到一个对象中,起名是为了迎合后端接口的传参属性名,优先看后端接口的属性名再看element-ui文档的属性名
       pageParams: {
