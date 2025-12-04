@@ -12,7 +12,7 @@
         <el-table-column prop="name" label="角色" align="center" width="200">
           <template v-slot="{ row }">
             <!-- 条件判断 展示的是修改表单还是原数据 -->
-            <el-input v-if="row.isEdit" size="mini" />
+            <el-input v-if="row.isEdit" v-model="row.editRow.name" size="mini" />
             <span v-else>{{ row.name }}</span>
           </template>
         </el-table-column>
@@ -21,14 +21,15 @@
           <!-- 作用域插槽 可以获取到 row, column, $index 和 store（table 内部的状态管理）的数据,参考element-ui的table文档 -->
           <template v-slot="{ row }">
             <!-- 条件判断 展示的是修改表单还是原数据 -->
-            <el-switch v-if="row.isEdit" size="mini" />
+            <!-- 这里需要设置开关值 :active-value开启为1 :inactive-value关闭为0 -->
+            <el-switch v-if="row.isEdit" v-model="row.editRow.state" :active-value="1" :inactive-value="0" size="mini" />
             <span v-else>{{ row.state === 1 ? '已启用' : row.state === 0 ? '未启用' : '无' }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="description" label="描述" align="center">
           <template v-slot="{ row }">
             <!-- 条件判断 展示的是修改表单还是原数据 -->
-            <el-input v-if="row.isEdit" size="mini" type="textarea" />
+            <el-input v-if="row.isEdit" v-model="row.editRow.description" size="mini" type="textarea" />
             <span v-else>{{ row.description }}</span>
           </template>
         </el-table-column>
@@ -123,6 +124,7 @@ export default {
       this.list.forEach(item => {
         // item.isEdit = false 此方法行不通，丢失了响应式
         this.$set(item, 'isEdit', false) // 添加一个属性 初始值为false
+        this.$set(item, 'editRow', { name: item.name, description: item.description, state: item.state }) // 用于缓存数据，展示在编辑状态下的表单中
       })
     },
     // 切换页码
@@ -147,6 +149,10 @@ export default {
     // 点击编辑修改数据
     btnEditRow(row) {
       row.isEdit = true // 改变行的编辑状态
+      // 更新缓存数据, 解决在退出编辑在进入后的显示问题
+      row.editRow.name = row.name
+      row.editRow.state = row.state
+      row.editRow.description = row.description
     }
   }
 }
