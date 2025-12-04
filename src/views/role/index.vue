@@ -46,7 +46,9 @@
             <template v-else>
               <el-button type="text" size="mini">分配权限</el-button>
               <el-button type="text" size="mini" @click="btnEditRow(row)">编辑</el-button>
-              <el-button type="text" size="mini">删除</el-button>
+              <el-popconfirm title="你确认要删除吗？" @onConfirm="confirmDel(row.id)">
+                <el-button slot="reference" style="margin-left: 10px;" type="text" size="mini">删除</el-button>
+              </el-popconfirm>
             </template>
           </template>
         </el-table-column>
@@ -88,7 +90,7 @@
 </template>
 
 <script>
-import { getRoleList, addRole, updateRole } from '@/api/role'
+import { getRoleList, addRole, updateRole, delRole } from '@/api/role'
 export default {
   name: 'Role',
   data() {
@@ -169,6 +171,14 @@ export default {
       } else {
         this.$message.warning('角色和描述不能为空')
       }
+    },
+    // 点击删除按钮 删除角色
+    async confirmDel(id) {
+      await delRole(id)
+      this.$message.success('删除角色成功')
+      // 如果是删除该页码的最后一个并且该角色不是全部角色里的最后一个时，则跳转至前一页并更新数据
+      if (this.list.length === 1 && this.pageParams.total !== 1) this.pageParams.page--
+      this.getRoleList()
     }
   }
 }
