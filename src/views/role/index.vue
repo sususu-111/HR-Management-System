@@ -39,14 +39,14 @@
       </el-row>
     </div>
     <!-- 放置弹层 -->
-    <el-dialog title="新增角色" width="500px" :visible.sync="showDialog">
+    <el-dialog title="新增角色" width="500px" :visible.sync="showDialog" @close="btnCancel">
       <!-- 表单内容 -->
-      <el-form label-width="120px" :model="roleForm" :rules="rules">
+      <el-form ref="roleForm" label-width="120px" :model="roleForm" :rules="rules">
         <el-form-item prop="name" label="角色名称">
           <el-input v-model="roleForm.name" style="width: 300px;" size="mini" />
         </el-form-item>
-        <el-form-item label="启用">
-          <!-- 如果不需要校验，就不用绑prop属性 -->
+        <el-form-item prop="state" label="启用">
+          <!-- 如果不需要校验，就不用绑prop属性 但在this.$refs.roleForm.resetFields()重置表单数据时未能将state状态恢复为初始值，因此现在需要添加prop属性 -->
           <!-- 查看element-ui文档，:active-value的用法 :active-value开启为1 :inactive-value关闭为0 -->
           <el-switch v-model="roleForm.state" :active-value="1" :inactive-value="0" size="mini" />
         </el-form-item>
@@ -55,8 +55,8 @@
         </el-form-item>
         <!-- 按钮 -->
         <el-row type="flex" justify="center">
-          <el-button type="primary" size="mini">确认</el-button>
-          <el-button size="mini">取消</el-button>
+          <el-button type="primary" size="mini" @click="btnOK">确认</el-button>
+          <el-button size="mini" @click="btnCancel">取消</el-button>
         </el-row>
       </el-form>
     </el-dialog>
@@ -64,7 +64,7 @@
 </template>
 
 <script>
-import { getRoleList } from '@/api/role'
+import { getRoleList, addRole } from '@/api/role'
 export default {
   name: 'Role',
   data() {
@@ -102,6 +102,20 @@ export default {
     changePage(newPage) {
       this.pageParams.page = newPage // 赋值更改当前页码并重新请求数据
       this.getRoleList()
+    },
+    btnOK() {
+      this.$refs.roleForm.validate(async isOK => {
+        if (isOK) {
+          await addRole(this.roleForm)
+          this.$message.success('角色添加成功')
+          this.getRoleList()
+          this.btnCancel()
+        }
+      })
+    },
+    btnCancel() {
+      this.$refs.roleForm.resetFields() // 重置表单数据
+      this.showDialog = false // 关闭弹层
     }
   }
 }

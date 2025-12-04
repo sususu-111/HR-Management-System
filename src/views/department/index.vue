@@ -35,7 +35,7 @@
           .sync 是 Vue 中简化 “多属性双向绑定” 的高效语法糖，
           核心是：
           父组件：:xxx.sync="父组件数据"；
-          子组件：emit('update:xxx', 新值)
+          子组件：$emit('update:xxx', 新值)
     #endregin -->
     <!-- @updateDeparment="getDepartment" 子组件通知父组件更新，父组件通过已经封装好的函数直接调用即可更新数据 -->
     <!-- ref 可以获取dom实例对象 ref也可以获取自定义组件的实例对象 -->

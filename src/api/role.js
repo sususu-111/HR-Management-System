@@ -9,3 +9,12 @@ export function getRoleList(params) {
     params // 查询参数，最终会拼到url地址后面
   })
 }
+
+// 新增角色
+export function addRole(data) {
+  return request({
+    url: '/sys/role',
+    method: 'post',
+    data
+  })
+}

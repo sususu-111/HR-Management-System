@@ -136,7 +136,7 @@ export default {
       }
       // 重置表单 但resetFields只能重置在模板中绑定的数据
       this.$refs.addDept.resetFields()
-      // 修改父组件的值 子组件传给父组件
+      // 修改父组件的值 子组件传给父组件 add-depet文件代码42行
       this.$emit('update:showDialog', false)
     },
     async getManagerList() {
