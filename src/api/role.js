@@ -1,0 +1,11 @@
+import request from '@/utils/request'
+
+//  接口文档：https://s.apifox.cn/e2644216-aad4-4529-a630-78f0631ab076/api-45197373
+
+// 获取角色列表
+export function getRoleList(params) {
+  return request({
+    url: '/sys/role',
+    params // 查询参数，最终会拼到url地址后面
+  })
+}
