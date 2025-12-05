@@ -4,6 +4,7 @@
       <div class="left">
         <el-input style="margin-bottom:10px" type="text" prefix-icon="el-icon-search" size="small" placeholder="输入员工姓名全员搜索" />
         <!-- 树形组件 -->
+        <el-tree :data="depts" :props="defaultProps" default-expand-all highlight-current />
       </div>
       <div class="right">
         <el-row class="opeate-tools" type="flex" justify="end">
@@ -19,8 +20,29 @@
 </template>
 
 <script>
+import { getDepartment } from '@/api/department'
+import { transListToTreeData } from '@/utils'
 export default {
-  name: 'Employee'
+  name: 'Employee',
+  data() {
+    return {
+      depts: [], // 接收组织架构数据
+      defaultProps: {
+        label: 'name',
+        children: 'children'
+      }
+    }
+  },
+  created() {
+    this.getDepartment()
+  },
+  methods: {
+    // 通过调用接口实现渲染树形结构
+    async getDepartment() {
+      // 递归实现列表转化成树形结构  与department转化树形结构同理可以参考对照
+      this.depts = transListToTreeData(await getDepartment(), 0)
+    }
+  }
 }
 </script>
 
