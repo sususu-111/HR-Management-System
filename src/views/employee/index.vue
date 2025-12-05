@@ -23,19 +23,19 @@
           <el-button size="mini">excel导出</el-button>
         </el-row>
         <!-- 表格组件 -->
-        <el-table>
-          <el-table-column align="center" label="头像" />
-          <el-table-column label="姓名" />
-          <el-table-column label="手机号" sortable />
-          <el-table-column label="工号" sortable />
-          <el-table-column label="聘用形式" />
-          <el-table-column label="部门" />
-          <el-table-column label="入职时间" sortable />
+        <el-table :data="list">
+          <el-table-column prop="staffPhoto" align="center" label="头像" />
+          <el-table-column prop="username" label="姓名" />
+          <el-table-column prop="mobile" label="手机号" sortable />
+          <el-table-column prop="id" label="工号" sortable />
+          <el-table-column prop="formOfEmployment" label="聘用形式" />
+          <el-table-column prop="departmentName" label="部门" />
+          <el-table-column prop="timeOfEntry" label="入职时间" sortable />
           <el-table-column label="操作" align="center" width="280px">
             <template>
               <el-button type="text" size="mini">查看</el-button>
-              <el-button size="mini">角色</el-button>
-              <el-button size="mini">删除</el-button>
+              <el-button type="text" size="mini">角色</el-button>
+              <el-button type="text" size="mini">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -54,6 +54,7 @@
 <script>
 import { getDepartment } from '@/api/department'
 import { transListToTreeData } from '@/utils'
+import { getEmplyeeList } from '@/api/employee'
 
 export default {
   name: 'Employee',
@@ -67,7 +68,8 @@ export default {
       // 存储查询参数 并为后续获取树节点员工列表信息提供接收容器
       queryParams: {
         departmentId: null
-      }
+      },
+      list: [] // 存储员工列表数据
     }
   },
   created() {
@@ -84,9 +86,18 @@ export default {
       this.$nextTick(() => {
         this.$refs.deptTree.setCurrentKey(this.queryParams.departmentId)
       })
+      // 获取id后调用获取员工列表方法
+      this.getEmplyeeList()
     },
+    // 获取树节点的id 供组件高亮 重新获取并渲染列表
     selectNode(node) {
-      this.queryParams.departmentId = node.id
+      this.queryParams.departmentId = node.id // 获取了树节点的id
+      this.getEmplyeeList() // 在获取到了树节点id后重新调用接口获取参数
+    },
+    // 封装获取员工列表方法
+    async getEmplyeeList() {
+      const { rows } = await getEmplyeeList(this.queryParams)
+      this.list = rows
     }
   }
 }
