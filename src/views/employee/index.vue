@@ -4,7 +4,17 @@
       <div class="left">
         <el-input style="margin-bottom:10px" type="text" prefix-icon="el-icon-search" size="small" placeholder="输入员工姓名全员搜索" />
         <!-- 树形组件 -->
-        <el-tree :data="depts" :props="defaultProps" default-expand-all highlight-current />
+        <!-- 查看element-ui文档的tree组件来分析组件里的属性和方法 -->
+        <el-tree
+          ref="deptTree"
+          :data="depts"
+          :props="defaultProps"
+          default-expand-all
+          highlight-current
+          node-key="id"
+          :expand-on-click-node="false"
+          @current-change="selectNode"
+        />
       </div>
       <div class="right">
         <el-row class="opeate-tools" type="flex" justify="end">
@@ -22,6 +32,7 @@
 <script>
 import { getDepartment } from '@/api/department'
 import { transListToTreeData } from '@/utils'
+
 export default {
   name: 'Employee',
   data() {
@@ -30,6 +41,10 @@ export default {
       defaultProps: {
         label: 'name',
         children: 'children'
+      },
+      // 存储查询参数 并为后续获取树节点员工列表信息提供接收容器
+      queryParams: {
+        departmentId: null
       }
     }
   },
@@ -37,10 +52,19 @@ export default {
     this.getDepartment()
   },
   methods: {
-    // 通过调用接口实现渲染树形结构
+    // 通过调用接口实现渲染树形结构  操作选中并记录节点
     async getDepartment() {
       // 递归实现列表转化成树形结构  与department转化树形结构同理可以参考对照
       this.depts = transListToTreeData(await getDepartment(), 0)
+      this.queryParams.departmentId = this.depts[0].id
+      // 设置选中节点
+      // 树组件的渲染是异步操作，需要用到nextTick
+      this.$nextTick(() => {
+        this.$refs.deptTree.setCurrentKey(this.queryParams.departmentId)
+      })
+    },
+    selectNode(node) {
+      this.queryParams.departmentId = node.id
     }
   }
 }
