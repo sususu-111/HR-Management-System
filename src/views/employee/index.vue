@@ -27,7 +27,7 @@
           <el-table-column prop="staffPhoto" align="center" label="头像">
             <template v-slot="{ row }">
               <el-avatar v-if="row.staffPhoto" :src="row.staffPhoto" :size="30" />
-              <span v-else class="username">{{ row.username?.charAt(0) }}</span>
+              <span v-else class="username">{{ row.username.charAt(0) }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="username" label="姓名" />
@@ -54,7 +54,10 @@
         <el-row type="flex" justify="end" align="middle" style="height: 60px;">
           <el-pagination
             layout="total, prev, pager, next"
-            :total="100"
+            :total="total"
+            :current-page="queryParams.page"
+            :page-size="queryParams.pagesize"
+            @current-change="changePage"
           />
         </el-row>
       </div>
@@ -76,9 +79,12 @@ export default {
         label: 'name',
         children: 'children'
       },
+      total: 0, // 记录查询的员工总数
       // 存储查询参数 并为后续获取树节点员工列表信息提供接收容器
       queryParams: {
-        departmentId: null
+        departmentId: null,
+        pagesize: 10,
+        page: 1 // 当前页码
       },
       list: [] // 存储员工列表数据
     }
@@ -100,15 +106,22 @@ export default {
       // 获取id后调用获取员工列表方法
       this.getEmplyeeList()
     },
-    // 获取树节点的id 供组件高亮 重新获取并渲染列表
+    // 获取树节点的id 供组件高亮 切换部门时重新获取并渲染列表
     selectNode(node) {
       this.queryParams.departmentId = node.id // 获取了树节点的id
+      this.queryParams.page = 1 // 重新设置到第一页
       this.getEmplyeeList() // 在获取到了树节点id后重新调用接口获取参数
     },
     // 封装获取员工列表方法
     async getEmplyeeList() {
-      const { rows } = await getEmplyeeList(this.queryParams)
+      const { rows, total } = await getEmplyeeList(this.queryParams)
       this.list = rows
+      this.total = total
+    },
+    // 切换页码
+    changePage(newPage) {
+      this.queryParams.page = newPage // 赋值新页码
+      this.getEmplyeeList()
     }
   }
 }
