@@ -2,7 +2,15 @@
   <div class="container">
     <div class="app-container">
       <div class="left">
-        <el-input style="margin-bottom:10px" type="text" prefix-icon="el-icon-search" size="small" placeholder="输入员工姓名全员搜索" />
+        <el-input
+          v-model="queryParams.keyword"
+          style="margin-bottom:10px"
+          type="text"
+          prefix-icon="el-icon-search"
+          size="small"
+          placeholder="输入员工姓名全员搜索"
+          @input="changeValue"
+        />
         <!-- 树形组件 -->
         <!-- 查看element-ui文档的tree组件来分析组件里的属性和方法 -->
         <el-tree
@@ -68,7 +76,7 @@
 <script>
 import { getDepartment } from '@/api/department'
 import { transListToTreeData } from '@/utils'
-import { getEmplyeeList } from '@/api/employee'
+import { getEmployeeList } from '@/api/employee'
 
 export default {
   name: 'Employee',
@@ -84,7 +92,8 @@ export default {
       queryParams: {
         departmentId: null,
         pagesize: 10,
-        page: 1 // 当前页码
+        page: 1, // 当前页码
+        keyword: ''
       },
       list: [] // 存储员工列表数据
     }
@@ -104,24 +113,34 @@ export default {
         this.$refs.deptTree.setCurrentKey(this.queryParams.departmentId)
       })
       // 获取id后调用获取员工列表方法
-      this.getEmplyeeList()
+      this.getEmployeeList()
     },
-    // 获取树节点的id 供组件高亮 切换部门时重新获取并渲染列表
+    // 获取树节点的id 供组件高亮 切换部门时重新获取并渲染列表getEmplyeeList
     selectNode(node) {
       this.queryParams.departmentId = node.id // 获取了树节点的id
       this.queryParams.page = 1 // 重新设置到第一页
-      this.getEmplyeeList() // 在获取到了树节点id后重新调用接口获取参数
+      this.getEmployeeList() // 在获取到了树节点id后重新调用接口获取参数
     },
     // 封装获取员工列表方法
-    async getEmplyeeList() {
-      const { rows, total } = await getEmplyeeList(this.queryParams)
+    async getEmployeeList() {
+      const { rows, total } = await getEmployeeList(this.queryParams)
       this.list = rows
       this.total = total
     },
     // 切换页码
     changePage(newPage) {
       this.queryParams.page = newPage // 赋值新页码
-      this.getEmplyeeList()
+      this.getEmployeeList()
+    },
+    // 输入框的值改变时触发
+    changeValue() {
+      // 防抖处理 用简单的定时器处理
+      // 给this的实例上赋值一个timer属性，这个属性不参与响应式只要求用于防抖定时器上
+      clearTimeout(this.timer) // 清理上一次的定时器，如果上一次没有则不会清理
+      this.timer = setTimeout(() => {
+        this.queryParams.page = 1
+        this.getEmployeeList()
+      }, 350)
     }
   }
 }
