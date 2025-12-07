@@ -6,7 +6,7 @@ import router from '@/router'
 // 创建一个新的axios实例
 const service = axios.create({
   baseURL: process.env.VUE_APP_BASE_API, // 基础地址
-  timeout: 5000 // 超时时间
+  timeout: 20000 // 超时时间 在导出员工excel表格时需要延长超时时间，接口响应时间建议为20s(20000ms),正常应为5000ms
 })
 
 // 请求拦截器
@@ -24,8 +24,10 @@ service.interceptors.request.use((config) => {
 
 // 响应拦截器
 service.interceptors.response.use((response) => {
+  // 判断是否为Blob类型
+  if (response.data instanceof Blob) return response.data // 直接返回Blob对象
   // 此处的axios默认包裹了data
-  const { data, message, success } = response.data
+  const { data, message, success } = response.data // 默认的是json格式
   // 成功时返回数据
   if (success) {
     return data
