@@ -71,7 +71,7 @@
       </div>
     </div>
     <!-- 放入 导入员工表格 组件 -->
-    <ImportExcel :show-excel-dialog.sync="showExcelDialog" />
+    <ImportExcel :show-excel-dialog.sync="showExcelDialog" @uploadSuccess="getEmployeeList" />
     <!-- <import-excel :show-excel-dialog.sync="showExcelDialog" /> 这行这样子用组件名也可以-->
   </div>
 </template>

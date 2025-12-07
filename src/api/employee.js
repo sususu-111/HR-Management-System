@@ -25,3 +25,12 @@ export function getExportTemplate() {
     responseType: 'blob' // 使用blob接收二进制文件流
   })
 }
+
+// 导入员工(上传excel)
+export function uploadExcel(data) {
+  return request({
+    url: '/sys/user/import',
+    method: 'post',
+    data // data数据为form-data类型 因为要上传文件类型
+  })
+}
