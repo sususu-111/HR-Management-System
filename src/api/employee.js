@@ -60,3 +60,11 @@ export function getEmployeeDetail(id) {
   })
 }
 
+// 修改员工基本信息
+export function updateEmployee(data) {
+  return request({
+    url: `/sys/user/${data.id}`,
+    method: 'put',
+    data
+  })
+}
