@@ -52,7 +52,7 @@
           <el-table-column prop="timeOfEntry" label="入职时间" sortable />
           <el-table-column label="操作" align="center" width="280px">
             <template v-slot="{ row }">
-              <el-button type="text" size="mini">查看</el-button>
+              <el-button type="text" size="mini" @click="$router.push(`/employee/detail/${row.id}`)">查看</el-button>
               <el-button type="text" size="mini">角色</el-button>
               <el-popconfirm title="你确认要删除吗？" @onConfirm="confirmDel(row.id)">
                 <el-button slot="reference" style="margin-left: 10px;" type="text" size="mini">删除</el-button>

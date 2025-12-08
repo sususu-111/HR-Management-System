@@ -44,3 +44,19 @@ export function delEmployee(id) {
   })
 }
 
+// 新增员工
+export function addEmployee(data) {
+  return request({
+    url: '/sys/user',
+    method: 'post',
+    data
+  })
+}
+
+// 获取员工详情
+export function getEmployeeDetail(id) {
+  return request({
+    url: `/sys/user/${id}`
+  })
+}
+

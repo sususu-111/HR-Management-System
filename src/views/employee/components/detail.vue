@@ -102,6 +102,7 @@
 
 <script>
 import selectTree from './select-tree.vue'
+import { addEmployee, getEmployeeDetail } from '@/api/employee'
 export default {
   components: { selectTree },
   data() {
@@ -116,7 +117,16 @@ export default {
         correctionTime: '' // 转正时间
       },
       rules: {
-        username: [{ required: true, message: '请输入姓名', trigger: 'blur' }, { min: 1, max: 4, message: '名字长度应为1-4位' }],
+        username: [{
+          required: true,
+          message: '请输入姓名',
+          trigger: 'blur' }, {
+          min: 1,
+          max: 6,
+          message: '名字长度应为1-6位的中文字符',
+          pattern: /^[\u4e00-\u9fa5]+$/,
+          trigger: 'blur'
+        }],
         mobile: [{
           required: true,
           message: '请输入手机号',
@@ -146,9 +156,22 @@ export default {
       }
     }
   },
+  created() {
+    // if (this.$route.params.id) this.getEmployeeDetail()
+    this.$route.params.id && this.getEmployeeDetail() // 和上面的if判断语句效果一致 如果获取到了id就调用接口函数获取数据
+  },
   methods: {
+    async getEmployeeDetail() {
+      this.userInfo = await getEmployeeDetail(this.$route.params.id)
+    },
     saveData() {
-      this.$refs.userForm.validate()
+      this.$refs.userForm.validate(async isOK => {
+        if (isOK) {
+          await addEmployee(this.userInfo)
+          this.$message.success('新增员工成功')
+          this.$router.push('/employee')
+        }
+      })
     }
   }
 }

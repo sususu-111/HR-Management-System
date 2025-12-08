@@ -11,7 +11,7 @@ export default {
       icon: 'people'
     }
   }, {
-    path: '/employee/detail',
+    path: '/employee/detail/:id?', // 员工详情的地址
     component: () => import('@/views/employee/components/detail'),
     meta: {
       title: '员工详情' // 路由显示标题
