@@ -37,7 +37,8 @@
           <el-row>
             <el-col :span="12">
               <el-form-item label="部门" prop="departmentId">
-                <!-- 放置及联部门组件 -->
+                <!-- 放置级联部门组件 -->
+                <selectTree class="inputW" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -99,8 +100,9 @@
 </template>
 
 <script>
-
+import selectTree from './select-tree.vue'
 export default {
+  components: { selectTree },
   data() {
     return {
       userInfo: {
@@ -123,7 +125,7 @@ export default {
           message: '手机号格式错误',
           trigger: 'blur'
         }],
-        formOfEmployment: [{ required: true, message: '请选择聘用形式', trigger: 'blur' }],
+        formOfEmployment: [{ required: true, message: '请选择聘用形式', trigger: 'change' }], // 这里的trigger属性里建议用change，用户体验会好一些
         departmentId: [{ required: true, message: '请选择部门', trigger: 'blur' }],
         timeOfEntry: [{ required: true, message: '请选择入职时间', trigger: 'blur' }],
         correctionTime: [

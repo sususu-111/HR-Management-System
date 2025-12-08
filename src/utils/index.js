@@ -125,7 +125,8 @@ export function transListToTreeData(list, rootValue) {
       arr.push(item)
       // 当前节点的id 和 当前节点的 子节点 的pid是相等的
       const children = transListToTreeData(list, item.id) // 找到当前节点的子节点（递归）
-      item.children = children // 将当前的子节点赋给当前节点，item中有children是因为在department下的index中的data数据定义了，用于渲染数据
+      // 适应添加员工的级联组件 有子节点才往下赋值，没有的话就不赋值了 否则在级联组件中会有个小错误使其不能选择部门
+      if (children.length)item.children = children // 将当前的子节点赋给当前节点，item中有children是因为在department下的index中的data数据定义了，用于渲染数据
     }
   })
   /* #regin 示例后台调用数据
