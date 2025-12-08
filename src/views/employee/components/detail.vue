@@ -38,7 +38,8 @@
             <el-col :span="12">
               <el-form-item label="部门" prop="departmentId">
                 <!-- 放置级联部门组件 -->
-                <selectTree class="inputW" />
+                <!-- inputW样式会给到selectTree中的template的第一层的组件中去 -->
+                <selectTree v-model="userInfo.departmentId" class="inputW" />
               </el-form-item>
             </el-col>
           </el-row>
