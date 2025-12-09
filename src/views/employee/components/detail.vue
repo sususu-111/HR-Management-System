@@ -86,6 +86,7 @@
             <el-col :span="12">
               <el-form-item label="员工头像">
                 <!-- 放置上传图片 -->
+                <ImageUpload v-model="userInfo.staffPhoto" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -105,8 +106,10 @@
 <script>
 import selectTree from './select-tree.vue'
 import { addEmployee, getEmployeeDetail, updateEmployee } from '@/api/employee'
+import ImageUpload from './image-upload'
+
 export default {
-  components: { selectTree },
+  components: { selectTree, ImageUpload },
   data() {
     return {
       userInfo: {
@@ -116,7 +119,8 @@ export default {
         formOfEmployment: null, // 聘用形式
         departmentId: null, // 部门id
         timeOfEntry: '', // 入职时间
-        correctionTime: '' // 转正时间
+        correctionTime: '', // 转正时间
+        staffPhoto: '' // 员工头像
       },
       rules: {
         username: [{
