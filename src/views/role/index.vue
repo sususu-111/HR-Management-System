@@ -44,7 +44,7 @@
             </template>
             <!-- 非编辑状态 -->
             <template v-else>
-              <el-button type="text" size="mini" @click="btnPermission">分配权限</el-button>
+              <el-button type="text" size="mini" @click="btnPermission(row.id)">分配权限</el-button>
               <el-button type="text" size="mini" @click="btnEditRow(row)">编辑</el-button>
               <el-popconfirm title="你确认要删除吗？" @onConfirm="confirmDel(row.id)">
                 <el-button slot="reference" style="margin-left: 10px;" type="text" size="mini">删除</el-button>
@@ -87,19 +87,21 @@
       </el-form>
     </el-dialog>
     <!-- 分配权限弹层树形结构 -->
-    <el-dialog title="分配权限" :visible.sync="showPermissionDialog">
+    <el-dialog title="分配权限" :visible="showPermissionDialog" @close="btnClose">
       <el-tree
         :data="permissionData"
         show-checkbox
         default-expand-all
         :props="{ label: 'name' }"
+        :default-checked-keys="permIds"
+        node-key="id"
       />
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { getRoleList, addRole, updateRole, delRole } from '@/api/role'
+import { getRoleList, addRole, updateRole, delRole, getRoleDetail } from '@/api/role'
 import { getPermissionList } from '@/api/permission'
 import { transListToTreeData } from '@/utils'
 export default {
@@ -124,8 +126,10 @@ export default {
         name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }],
         description: [{ required: true, message: '角色描述不能为空', trigger: 'blur' }]
       },
+      showPermissionDialog: false, // 控制分配权限弹出层
       permissionData: [], // 用于接收权限树的数据
-      showPermissionDialog: false // 控制分配权限弹出层
+      currentRoleId: null, // 获取到当前点击的id 便于分配权限以及修改
+      permIds: [] // 获取到的权限点数组
     }
   },
   created() {
@@ -194,9 +198,18 @@ export default {
       this.getRoleList()
     },
     // 分配权限
-    async btnPermission() {
-      this.showPermissionDialog = true
+    async btnPermission(id) {
       this.permissionData = transListToTreeData(await getPermissionList(), 0)
+      this.currentRoleId = id
+      const { permIds } = await getRoleDetail(id)
+      this.permIds = permIds
+      this.showPermissionDialog = true
+    },
+    // 关闭分配权限弹层
+    btnClose() {
+      // 需要清空permIds里的数据，解决树形结构里的数据不清除的问题
+      this.permIds = []
+      this.showPermissionDialog = false
     }
   }
 }
