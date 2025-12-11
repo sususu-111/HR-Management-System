@@ -68,3 +68,19 @@ export function updateEmployee(data) {
     data
   })
 }
+
+// 获取已启用的角色列表
+export function getEnableRoleList() {
+  return request({
+    url: '/sys/role/list/enabled'
+  })
+}
+
+// 分配
+export function assignRole(data) {
+  return request({
+    url: '/sys/user/assignRoles',
+    method: 'put',
+    data
+  })
+}

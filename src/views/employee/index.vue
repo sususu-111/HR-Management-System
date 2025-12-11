@@ -53,7 +53,7 @@
           <el-table-column label="操作" align="center" width="280px">
             <template v-slot="{ row }">
               <el-button type="text" size="mini" @click="$router.push(`/employee/detail/${row.id}`)">查看</el-button>
-              <el-button type="text" size="mini">角色</el-button>
+              <el-button type="text" size="mini" @click="btnRole(row.id)">角色</el-button>
               <el-popconfirm title="你确认要删除吗？" @onConfirm="confirmDel(row.id)">
                 <el-button slot="reference" style="margin-left: 10px;" type="text" size="mini">删除</el-button>
               </el-popconfirm>
@@ -73,15 +73,28 @@
       </div>
     </div>
     <!-- 放入 导入员工表格 组件 -->
-    <ImportExcel :show-excel-dialog.sync="showExcelDialog" @uploadSuccess="getEmployeeList" />
     <!-- <import-excel :show-excel-dialog.sync="showExcelDialog" /> 这行这样子用组件名也可以-->
+    <ImportExcel :show-excel-dialog.sync="showExcelDialog" @uploadSuccess="getEmployeeList" />
+    <!-- 分配角色弹框 -->
+    <el-dialog :visible.sync="showRoleDialog" title="分配角色">
+      <!-- 复选框 -->
+      <el-checkbox-group v-model="roleIds">
+        <el-checkbox v-for="item in roleList" :key="item.id" :label="item.id">{{ item.name }}</el-checkbox>
+      </el-checkbox-group>
+      <el-row slot="footer" type="flex" justify="center">
+        <el-col style="text-align: center">
+          <el-button size="mini" type="primary" @click="btnRoleOK">确定</el-button>
+          <el-button size="mini" @click="showRoleDialog = false">取消</el-button>
+        </el-col>
+      </el-row>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { getDepartment } from '@/api/department'
 import { transListToTreeData } from '@/utils'
-import { getEmployeeList, exportEmployee, delEmployee } from '@/api/employee'
+import { getEmployeeList, exportEmployee, delEmployee, getEnableRoleList, getEmployeeDetail, assignRole } from '@/api/employee'
 import FileSaver from 'file-saver'
 import ImportExcel from './components/import-excel'
 
@@ -104,11 +117,16 @@ export default {
         keyword: ''
       },
       list: [], // 存储员工列表数据
-      showExcelDialog: false // 控制excel弹层的显示与隐藏
+      showExcelDialog: false, // 控制excel弹层的显示与隐藏
+      showRoleDialog: false, // 控制角色分配的弹出框
+      roleList: [], // 存放获取到的已启用的角色列表数据
+      roleIds: [], // 用于复选框数据的双向绑定
+      currentUserId: null // 用来记录当前点击的用户id
     }
   },
-  created() {
+  async created() {
     this.getDepartment()
+    this.roleList = await getEnableRoleList() // 不需要每次点击角色按钮都要获取一次，因为角色列表变化不大 所以放在created中获取一次即可
   },
   methods: {
     // 通过调用接口实现渲染树形结构  操作选中并记录节点
@@ -164,6 +182,21 @@ export default {
       if (this.list.length === 1 && this.queryParams.page !== 1) this.queryParams.page--
       this.getEmployeeList()
       this.$message.success('删除员工成功')
+    },
+    // 分配角色
+    async btnRole(id) {
+      // this.roleList = await getEnableRoleList()  可以在created中设置 避免了加载过慢
+      // 记录获取到的id 因为后面确定取消要存取给对应用户
+      this.currentUserId = id
+      const { roleIds } = await getEmployeeDetail(id)
+      this.roleIds = roleIds
+      this.showRoleDialog = true // 放在最后才显示弹层 避免出现数据还没获取或切换就显示了 用户体验会好一点
+    },
+    // 确定分配角色按钮
+    async btnRoleOK() {
+      await assignRole({ id: this.currentUserId, roleIds: this.roleIds })
+      this.$message.success('分配角色成功')
+      this.showRoleDialog = false
     }
   }
 }
