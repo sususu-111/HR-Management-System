@@ -89,6 +89,8 @@
     <!-- 分配权限弹层树形结构 -->
     <el-dialog title="分配权限" :visible="showPermissionDialog" @close="btnClose">
       <el-tree
+        ref="permTree"
+        check-strictly
         :data="permissionData"
         show-checkbox
         default-expand-all
@@ -96,12 +98,18 @@
         :default-checked-keys="permIds"
         node-key="id"
       />
+      <el-row slot="footer" type="flex" justify="center">
+        <el-col style="text-align: center">
+          <el-button size="mini" type="primary" @click="btnPermissionOK">确定</el-button>
+          <el-button size="mini" @click="btnClose">取消</el-button>
+        </el-col>
+      </el-row>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { getRoleList, addRole, updateRole, delRole, getRoleDetail } from '@/api/role'
+import { getRoleList, addRole, updateRole, delRole, getRoleDetail, assignPrem } from '@/api/role'
 import { getPermissionList } from '@/api/permission'
 import { transListToTreeData } from '@/utils'
 export default {
@@ -202,7 +210,7 @@ export default {
       this.permissionData = transListToTreeData(await getPermissionList(), 0)
       this.currentRoleId = id
       const { permIds } = await getRoleDetail(id)
-      this.permIds = permIds
+      this.permIds = permIds // 这里的permIds没有与树形结构组件双向绑定数据
       this.showPermissionDialog = true
     },
     // 关闭分配权限弹层
@@ -210,6 +218,13 @@ export default {
       // 需要清空permIds里的数据，解决树形结构里的数据不清除的问题
       this.permIds = []
       this.showPermissionDialog = false
+    },
+    // 点击确认按钮 提交分配角色权限数据
+    async btnPermissionOK() {
+      // 这里的permIds没有与树形结构组件双向绑定数据 需要通过refs获取到树形结构的实例对象，调用其方法获取到复选框的值
+      await assignPrem({ id: this.currentRoleId, permIds: this.$refs.permTree.getCheckedKeys() })
+      this.$message.success('角色分配权限成功')
+      this.btnClose()
     }
   }
 }
