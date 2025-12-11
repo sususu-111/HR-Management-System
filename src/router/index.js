@@ -62,7 +62,13 @@ export const constantRoutes = [
       meta: { title: '首页', icon: 'dashboard' }
     }]
   },
-  // 将侧边导航的分组件模块化，便于整理开发和维护
+  // 404 page must be placed at the end !!!
+  { path: '*', redirect: '/404', hidden: true }
+]
+
+// 将侧边导航的分组件模块化，便于整理开发和维护
+// 动态路由单独导出
+export const asyncRouter = [
   departmentRouter,
   roleRouter,
   employeeRouter,
@@ -70,10 +76,7 @@ export const constantRoutes = [
   attendanceRouter,
   approvalRouter,
   salaryRouter,
-  socialRouter,
-
-  // 404 page must be placed at the end !!!
-  { path: '*', redirect: '/404', hidden: true }
+  socialRouter
 ]
 
 const createRouter = () => new Router({
