@@ -11,7 +11,7 @@
           <template v-slot="{ row }">
             <!-- 主要是获取row中的 id type -->
             <el-button v-if="row.type === 1" type="text" size="mini" @click="addPermission(row.id,2)">添加</el-button>
-            <el-button type="text" size="mini" @click="editPermissionList(row.id)">编辑</el-button>
+            <el-button type="text" size="mini" @click="editPermission(row.id)">编辑</el-button>
             <el-button type="text" size="mini" @click="delPermission(row.id)">删除</el-button>
           </template>
         </el-table-column>
@@ -43,7 +43,7 @@
   </div>
 </template>
 <script>
-import { getPermissionList, addPermission, editPermissionList, getPermissionDetail, delPermission } from '@/api/permission'
+import { getPermissionList, addPermission, editPermission, getPermissionDetail, delPermission } from '@/api/permission'
 import { transListToTreeData } from '@/utils'
 
 export default {
@@ -87,7 +87,7 @@ export default {
       this.isAdd = true
     },
     // 编辑权限
-    async editPermissionList(id) {
+    async editPermission(id) {
       this.showDialog = true
       this.isAdd = false // 编辑模式
       // 数据回显到表单
@@ -119,7 +119,7 @@ export default {
           } else {
             // 编辑模式
             msg = '更新'
-            await editPermissionList(this.editForm)
+            await editPermission(this.editForm)
           }
           this.$message.success(`${msg}成功`)
           // 更新数据成功后重新让数据回显
