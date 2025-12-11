@@ -44,7 +44,7 @@
             </template>
             <!-- 非编辑状态 -->
             <template v-else>
-              <el-button type="text" size="mini">分配权限</el-button>
+              <el-button type="text" size="mini" @click="btnPermission">分配权限</el-button>
               <el-button type="text" size="mini" @click="btnEditRow(row)">编辑</el-button>
               <el-popconfirm title="你确认要删除吗？" @onConfirm="confirmDel(row.id)">
                 <el-button slot="reference" style="margin-left: 10px;" type="text" size="mini">删除</el-button>
@@ -86,11 +86,22 @@
         </el-row>
       </el-form>
     </el-dialog>
+    <!-- 分配权限弹层树形结构 -->
+    <el-dialog title="分配权限" :visible.sync="showPermissionDialog">
+      <el-tree
+        :data="permissionData"
+        show-checkbox
+        default-expand-all
+        :props="{ label: 'name' }"
+      />
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import { getRoleList, addRole, updateRole, delRole } from '@/api/role'
+import { getPermissionList } from '@/api/permission'
+import { transListToTreeData } from '@/utils'
 export default {
   name: 'Role',
   data() {
@@ -112,7 +123,9 @@ export default {
       rules: {
         name: [{ required: true, message: '角色名称不能为空', trigger: 'blur' }],
         description: [{ required: true, message: '角色描述不能为空', trigger: 'blur' }]
-      }
+      },
+      permissionData: [], // 用于接收权限树的数据
+      showPermissionDialog: false // 控制分配权限弹出层
     }
   },
   created() {
@@ -179,6 +192,11 @@ export default {
       // 如果是删除该页码的最后一个并且该角色不是全部角色里的最后一个时，则跳转至前一页并更新数据
       if (this.list.length === 1 && this.pageParams.total !== 1) this.pageParams.page--
       this.getRoleList()
+    },
+    // 分配权限
+    async btnPermission() {
+      this.showPermissionDialog = true
+      this.permissionData = transListToTreeData(await getPermissionList(), 0)
     }
   }
 }
