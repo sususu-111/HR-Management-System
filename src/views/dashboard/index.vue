@@ -146,6 +146,7 @@
             </div>
             <div class="chart">
               <!-- 图表 -->
+              <div ref="socialChart" style="width:100%;height:100%" />
             </div>
           </div>
         </div>
@@ -191,6 +192,7 @@
             </div>
             <div class="chart">
               <!-- 图表 -->
+              <div ref="providentChart" style="width:100%;height:100%" />
             </div>
           </div>
         </div>
@@ -253,6 +255,7 @@
 import CountTo from 'vue-count-to'
 import { mapGetters } from 'vuex'
 import { getHomeData, getMessageList } from '@/api/home'
+import * as echarts from 'echarts' // 引入所有的echarts
 export default {
   components: {
     CountTo
@@ -266,9 +269,66 @@ export default {
   computed: {
     ...mapGetters(['name', 'avatar', 'departmentName', 'company'])
   },
+  watch: {
+    // 监听homeData属性 当homeData发生变化后设置图表
+    homeData() {
+      // 社保申报数据echart图表
+      this.social.setOption({
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: this.homeData.socialInsurance?.xAxis
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: [
+          {
+            data: this.homeData.socialInsurance?.yAxis,
+            type: 'line',
+            areaStyle: {
+              color: '#04c9be' // 填充的颜色
+            },
+            lineStyle: {
+              color: '#04c9be' // 线条的颜色
+            }
+          }
+        ]
+      })
+      // 公积金申报数据echart图表
+      this.provident.setOption({
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: this.homeData.providentFund?.xAxis
+        },
+        yAxis: {
+          type: 'value'
+        },
+        series: [
+          {
+            data: this.homeData.providentFund?.yAxis,
+            type: 'line',
+            areaStyle: {
+              color: '#04c9be'
+            },
+            lineStyle: {
+              color: '#04c9be'
+            }
+          }
+        ]
+      })
+    }
+  },
   created() {
     this.getHomeData()
     this.getMessageList()
+  },
+  mounted() {
+    // 等待渲染完毕后 数据获取完毕了再渲染图表
+    // 初始化echarts
+    this.social = echarts.init(this.$refs.socialChart)
+    this.provident = echarts.init(this.$refs.providentChart)
   },
   methods: {
     async getHomeData() {
@@ -276,7 +336,6 @@ export default {
     },
     async getMessageList() {
       this.list = await getMessageList()
-      console.log(this.list)
     }
   }
 }
