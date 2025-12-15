@@ -35,6 +35,22 @@ Vue.use(ElementUI)
 
 Vue.config.productionTip = false
 
+// 封装自定义指令 用来控制操作权限
+Vue.directive('permission', {
+  inserted(el, binding) {
+    // el 是添加自定义指令的元素的dom对象
+    // binding  是v-permission="表达式"中 表达式的值
+    // 使用可选链操作符 规避取不到值的情况
+    const points = store.state.user.userInfo?.roles?.points || [] // 该用户是否存在信息操作权
+    if (!points.includes(binding.value)) {
+      // 线上的权限数据要和线下的代码对应   例如：添加权限时，权限的标识需要和v-permission中的表达式的值对应
+      // points中不存在指定值时
+      el.remove() // 删除该元素
+      // el.disabled = true // 禁用该元素
+    }
+  }
+})
+
 new Vue({
   el: '#app',
   router,
