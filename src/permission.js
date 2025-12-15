@@ -4,6 +4,7 @@ import router from './router'
 import nprogress from 'nprogress'
 import 'nprogress/nprogress.css'
 import store from '@/store'
+import { asyncRouter } from './router'
 
 // 路由前置守卫
 const whiteList = ['/login', '/404'] // 生成白名单,判断路由守卫是否放行
@@ -18,10 +19,19 @@ router.beforeEach(async(to, from, next) => {
     } else {
       // 判断是否获取过资料
       if (!store.getters.userId) {
-        await store.dispatch('user/getUserInfo')
+        const { roles } = await store.dispatch('user/getUserInfo')
+        const filterRouters = asyncRouter.filter(item => {
+          // 返回为 true 就将过滤后的路由给 filterRouters
+          return roles.menus.includes(item.name)
+        })
+        // 添加动态路由信息到路由表
+        router.addRoutes([...filterRouters, { path: '*', redirect: '/404', hidden: true }])
+        // router添加动态路由后需要转发一下 目的是 让路由拥有信息 这是router的已知缺陷
+        next(to.path)
+      } else {
+        // 有token但不在login页,放行
+        next()
       }
-      // 有token但不在login页,放行
-      next()
     }
   } else {
     // 没有token
