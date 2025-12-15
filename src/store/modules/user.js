@@ -1,8 +1,10 @@
 import { getToken, setToken, removeToken } from '@/utils/auth'
 import { login, getUserInfo } from '@/api/user'
+import { constantRoutes } from '@/router'
 const state = {
   token: getToken(), // 从缓存中读取初始值,从utils文件夹下的已封装好的方法中按需导入
-  userInfo: {} // 存储用户基本资料
+  userInfo: {}, // 存储用户基本资料
+  routes: constantRoutes // 新建一个路由信息 初始值为静态路由信息
 }
 
 const mutations = {
@@ -19,6 +21,10 @@ const mutations = {
   setUserInfo(state, userInfo) {
     // 存储用户基本信息
     state.userInfo = userInfo
+  },
+  setRoutes(state, newRoutes) {
+    // 存储新的路由信息
+    state.routes = [...constantRoutes, ...newRoutes]
   }
 }
 

@@ -24,6 +24,8 @@ router.beforeEach(async(to, from, next) => {
           // 返回为 true 就将过滤后的路由给 filterRouters
           return roles.menus.includes(item.name)
         })
+        // 更新store里的routes路由信息 filterRouters为要传入的新路由信息
+        store.commit('user/setRoutes', filterRouters)
         // 添加动态路由信息到路由表
         router.addRoutes([...filterRouters, { path: '*', redirect: '/404', hidden: true }])
         // router添加动态路由后需要转发一下 目的是 让路由拥有信息 这是router的已知缺陷
