@@ -24,7 +24,7 @@
               <!-- count-to 起始值 终点值  滚动时间 -->
               <count-to
                 :start-val="0"
-                :end-val="228"
+                :end-val="homeData.employeeTotal"
                 :duartion="1000"
               />
             </div>
@@ -32,7 +32,7 @@
               <span>正式员工</span>
               <count-to
                 :start-val="0"
-                :end-val="334"
+                :end-val="homeData.regularEmployeeTotal"
                 :duartion="1000"
               />
             </div>
@@ -40,7 +40,7 @@
               <span>合同待签署</span>
               <count-to
                 :start-val="0"
-                :end-val="345"
+                :end-val="homeData.contractSignTotal"
                 :duartion="1000"
               />
             </div>
@@ -48,7 +48,7 @@
               <span>待入职</span>
               <count-to
                 :start-val="0"
-                :end-val="890"
+                :end-val="homeData.toBeEmployed"
                 :duartion="1000"
               />
             </div>
@@ -56,7 +56,7 @@
               <span>本月待转正</span>
               <count-to
                 :start-val="0"
-                :end-val="117"
+                :end-val="homeData.toBeConfirmed"
                 :duartion="1000"
               />
             </div>
@@ -64,7 +64,7 @@
               <span>本月待离职</span>
               <count-to
                 :start-val="0"
-                :end-val="234"
+                :end-val="homeData.toBeDismissed"
                 :duartion="1000"
               />
             </div>
@@ -72,7 +72,7 @@
               <span>接口总访问</span>
               <count-to
                 :start-val="0"
-                :end-val="789"
+                :end-val="homeData.interfaceAccessTotal"
                 :duartion="1000"
               />
             </div>
@@ -113,7 +113,7 @@
                 <span>申报人数</span>
                 <count-to
                   :start-val="0"
-                  :end-val="223"
+                  :end-val="homeData.socialInsurance?.declarationTotal"
                   :duartion="1000"
                 />
               </div>
@@ -122,7 +122,7 @@
                   <span>待申报(人)</span>
                   <count-to
                     :start-val="0"
-                    :end-val="117"
+                    :end-val="homeData.socialInsurance?.toDeclareTotal"
                     :duartion="1000"
                   />
                 </div>
@@ -130,7 +130,7 @@
                   <span>申报中(人)</span>
                   <count-to
                     :start-val="0"
-                    :end-val="167"
+                    :end-val="homeData.socialInsurance?.declaringTotal"
                     :duartion="1000"
                   />
                 </div>
@@ -138,7 +138,7 @@
                   <span>已申报(人)</span>
                   <count-to
                     :start-val="0"
-                    :end-val="24"
+                    :end-val="homeData.socialInsurance?.declaredTotal"
                     :duartion="1000"
                   />
                 </div>
@@ -156,14 +156,18 @@
             <div class="chart-info">
               <div class="info-main">
                 <span>申报人数</span>
-                <span>335</span>
+                <count-to
+                  :start-val="0"
+                  :end-val="homeData.providentFund?.declarationTotal"
+                  :duartion="1000"
+                />
               </div>
               <div class="info-list">
                 <div class="info-list-item">
                   <span>待申报(人)</span>
                   <count-to
                     :start-val="0"
-                    :end-val="345"
+                    :end-val="homeData.providentFund?.toDeclareTotal"
                     :duartion="1000"
                   />
                 </div>
@@ -171,7 +175,7 @@
                   <span>申报中(人)</span>
                   <count-to
                     :start-val="0"
-                    :end-val="109"
+                    :end-val="homeData.providentFund?.declaringTotal"
                     :duartion="1000"
                   />
                 </div>
@@ -179,7 +183,7 @@
                   <span>已申报(人)</span>
                   <count-to
                     :start-val="0"
-                    :end-val="77"
+                    :end-val="homeData.providentFund?.declaredTotal"
                     :duartion="1000"
                   />
                 </div>
@@ -269,12 +273,26 @@
 <script>
 import CountTo from 'vue-count-to'
 import { mapGetters } from 'vuex'
+import { getHomeData } from '@/api/home'
 export default {
   components: {
     CountTo
   },
+  data() {
+    return {
+      homeData: {} // 存放首页数据对象
+    }
+  },
   computed: {
     ...mapGetters(['name', 'avatar', 'departmentName', 'company'])
+  },
+  created() {
+    this.getHomeData()
+  },
+  methods: {
+    async getHomeData() {
+      this.homeData = await getHomeData()
+    }
   }
 }
 </script>
