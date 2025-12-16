@@ -24,10 +24,10 @@ import '@/permission' // permission control
  * please remove it before going online ! ! !
  */
 // 仅在生产环境使用mockjs
-// if (process.env.NODE_ENV === 'production') {
-//   const { mockXHR } = require('../mock')
-//   mockXHR()
-// }
+if (process.env.NODE_ENV === 'production') {
+  const { mockXHR } = require('../mock')
+  mockXHR()
+}
 
 // set ElementUI lang to EN
 // Vue.use(ElementUI, { locale })
