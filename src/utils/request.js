@@ -14,6 +14,7 @@ service.interceptors.request.use((config) => {
   // 注入token
   // 1.token存在的情况
   if (store.getters.token) {
+    // 格式：Bearer + 空格 + Token（后端约定的鉴权格式，必须严格匹配）
     config.headers.Authorization = `Bearer ${store.getters.token}`
   }
   return config
@@ -24,7 +25,7 @@ service.interceptors.request.use((config) => {
 
 // 响应拦截器
 service.interceptors.response.use((response) => {
-  // 判断是否为Blob类型
+  // 判断是否为Blob类型 文件下载接口返回二进制流
   if (response.data instanceof Blob) return response.data // 直接返回Blob对象
   // 此处的axios默认包裹了data
   const { data, message, success } = response.data // 默认的是json格式

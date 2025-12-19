@@ -6,13 +6,9 @@ Vue.use(Router)
 /* Layout */
 import Layout from '@/layout'
 import departmentRouter from './modules/department'
-import approvalRouter from './modules/approval'
-import attendanceRouter from './modules/attendance'
 import employeeRouter from './modules/employee'
 import permissionRouter from './modules/permission'
 import roleRouter from './modules/role'
-import salaryRouter from './modules/salary'
-import socialRouter from './modules/social'
 
 /**
  * Note: sub-menu only appear when route children.length >= 1
@@ -70,25 +66,23 @@ export const asyncRouter = [
   departmentRouter,
   roleRouter,
   employeeRouter,
-  permissionRouter,
-  attendanceRouter,
-  approvalRouter,
-  salaryRouter,
-  socialRouter
+  permissionRouter
 ]
 
 const createRouter = () => new Router({
   // mode: 'history', // require service support
+  // 路由切换时的滚动行为：这里配置为每次切换路由都将页面滚动到顶部（y: 0）
   scrollBehavior: () => ({ y: 0 }),
   routes: constantRoutes
 })
 
 const router = createRouter()
 
-// Detail see: https://github.com/vuejs/vue-router/issues/1234#issuecomment-357941465
+// 重置路由函数  清空动态添加的路由规则，恢复到初始状态
 export function resetRouter() {
   const newRouter = createRouter()
-  router.matcher = newRouter.matcher // reset router
+  // matcher 负责解析路由路径、匹配路由规则、生成路由记录
+  router.matcher = newRouter.matcher
 }
 
 export default router

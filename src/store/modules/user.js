@@ -10,7 +10,7 @@ const state = {
 
 const mutations = {
   setToken(state, token) {
-    state.token = token // 之设置了Vuex中的数据，此时还并未存储到缓存（本地）中
+    state.token = token // 设置了Vuex中的数据，此时还并未存储到缓存（本地）中
     // 同步到缓存，从utils文件夹下的已封装好的方法中按需导入
     setToken(token)
   },
